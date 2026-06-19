@@ -1,0 +1,38 @@
+table 'Fact CAPS Payments'
+
+	column payment_sk
+		dataType: int64
+	column provider_bk
+		dataType: string
+	column program_bk
+		dataType: string
+	column period_bk
+		dataType: int64
+	column amount
+		dataType: decimal
+	column budget_amount
+		dataType: decimal
+	column payment_status
+		dataType: string
+	column payment_date
+		dataType: date
+	column ssn
+		dataType: string
+	column ssn_masked
+		dataType: string
+	column case_bk
+		dataType: string
+	column source_system
+		dataType: string
+	column ingested_at
+		dataType: dateTime
+	column record_hash
+		dataType: string
+
+	measure 'Total Subsidy' = SUM('Fact CAPS Payments'[amount])
+	measure 'Budget Variance' = SUM('Fact CAPS Payments'[amount]) - SUM('Fact CAPS Payments'[budget_amount])
+	measure 'Variance %' = DIVIDE([Budget Variance], SUM('Fact CAPS Payments'[budget_amount]), 0)
+
+	partition 'Fact CAPS Payments' = entity
+		mode: directLake
+		entityName: fact_caps_payments

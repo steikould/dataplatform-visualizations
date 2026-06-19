@@ -1,0 +1,37 @@
+model: operational
+description: "Stub contract for the Operational model."
+owner: "Aegis IT Advisors"
+last_reviewed: "2024-10-01"
+refresh: directlake
+performance_target: "median visual load < 5s"
+tables:
+  - name: fact_enrollment
+    maps_to: Fact Enrollment
+    layer: gold
+    grain: Single Enrollment Record
+    feeds_from: [koala, salesforce]
+    rls_column: enrollment_sk
+    columns:
+      - name: enrollment_sk
+        type: int64
+        nullable: false
+        is_key: surrogate
+      - name: provider_bk
+        type: string
+        nullable: false
+        is_key: business
+      - name: program_bk
+        type: string
+        nullable: false
+        is_key: business
+      - name: child_bk
+        type: string
+        nullable: false
+        is_key: business
+        classification: Restricted-PII
+        masking:
+          commissioner: hidden
+          program_directors: full
+          financial_analysts: hidden
+          regional_field_staff: hidden
+          external_auditors: full

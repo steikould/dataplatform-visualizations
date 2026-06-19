@@ -1,0 +1,28 @@
+name: Validate Contracts
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'contracts/**'
+      - 'powerbi/semantic-models/**'
+  push:
+    branches: [main]
+    paths:
+      - 'contracts/**'
+      - 'powerbi/semantic-models/**'
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Install dependencies
+        run: pip install jsonschema pyyaml
+      - name: Run contract validation
+        run: python validation/validate_contracts.py

@@ -1,0 +1,72 @@
+/// =====================================================================
+/// DECAL — Canonical RLS + OLS role definitions for ALL semantic models
+/// SOW-DATA-2026-001 · SOURCE OF TRUTH — do not hand-edit per-model copies.
+/// Each model's roles/ files are generated from this file so the five-role
+/// masking matrix stays identical across Operational, Finance, and Provider.
+///
+/// Enforcement split:
+///  - Row-level security (which rows) = the tablePermission filters below.
+///  - Full column hide (mask value 'hidden') = OLS (columnPermission = none).
+///  - Partial masking ('last_four' / 'year_only') is NOT done in Power BI — it is
+///    enforced UPSTREAM by Unity Catalog dynamic column masks on Gold and surfaced
+///    as *_masked columns; roles with partial masking bind to the masked column and
+///    have the raw column OLS-hidden here.
+///  - Time-limited access (External Auditors) is enforced via Entra ID / PIM group
+///    membership, not in TMDL.
+///
+/// Dynamic RLS uses USERPRINCIPALNAME() against bridge tables:
+///   'User Program Access'[UserPrincipalName] -> [Program Area]
+///   'User Region Access'[UserPrincipalName]  -> [Region]
+/// Validate columnPermission (OLS) syntax against your target TMDL/PBIP version.
+/// =====================================================================
+
+role Commissioner
+	modelPermission: read
+	/// Executives: aggregates only — block detailed fact rows; Gold aggregation tables
+	/// remain readable. Direct PII hidden via OLS as belt-and-suspenders.
+
+	tablePermission 'Fact CAPS Payments' = FALSE()
+		columnPermission ssn = none
+		columnPermission case_bk = none
+
+role 'Program Directors'
+	modelPermission: read
+	/// Full PII for their program area(s); dynamic filter by program area.
+
+	tablePermission 'Dim Program' =
+			'Dim Program'[Program Area] IN
+				SELECTCOLUMNS(
+					FILTER('User Program Access',
+						'User Program Access'[UserPrincipalName] = USERPRINCIPALNAME()),
+					"pa", 'User Program Access'[Program Area]
+				)
+
+role 'Financial Analysts'
+	modelPermission: read
+	/// Finance domain only; SSN shown as last-four via ssn_masked (upstream UC mask).
+	/// Raw ssn is OLS-hidden; analysts bind to ssn_masked.
+
+	tablePermission 'Dim Program' =
+			'Dim Program'[Domain] = "Finance"
+	tablePermission 'Fact CAPS Payments' = TRUE()
+		columnPermission ssn = none
+
+role 'Regional Field Staff'
+	modelPermission: read
+	/// Domain-scoped by region; direct PII hidden.
+
+	tablePermission 'Dim Provider' =
+			'Dim Provider'[Region] IN
+				SELECTCOLUMNS(
+					FILTER('User Region Access',
+						'User Region Access'[UserPrincipalName] = USERPRINCIPALNAME()),
+					"rg", 'User Region Access'[Region]
+				)
+	tablePermission 'Fact CAPS Payments' = TRUE()
+		columnPermission ssn = none
+		columnPermission case_bk = none
+
+role 'External Auditors'
+	modelPermission: read
+	/// SELECT all, full PII, no row filter. Access is TIME-LIMITED via Entra/PIM group
+	/// membership (granted for the audit window, revoked after) — not in TMDL.

@@ -1,0 +1,7 @@
+{
+  "version": "1.0",
+  "artifact": {
+    "type": "SemanticModel",
+    "name": "finance"
+  }
+}

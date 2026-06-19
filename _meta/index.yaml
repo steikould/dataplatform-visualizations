@@ -1,0 +1,11 @@
+models:
+  - finance
+  - operational
+  - provider
+connectors:
+  - onelake-directlake
+contracts:
+  - _shared-dimensions
+  - finance
+  - operational
+  - provider

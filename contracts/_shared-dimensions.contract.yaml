@@ -1,0 +1,74 @@
+model: finance
+description: "Shared conformed dimensions for DECAL Semantic Models."
+owner: "Aegis IT Advisors"
+last_reviewed: "2024-10-01"
+refresh: directlake
+performance_target: "median visual load < 5s"
+tables:
+  - name: dim_date
+    maps_to: Dim Date
+    layer: gold
+    grain: Day
+    feeds_from: [external-api]
+    rls_column: date_sk
+    columns:
+      - name: date_sk
+        type: int64
+        nullable: false
+        is_key: surrogate
+      - name: date
+        type: date
+        nullable: false
+      - name: year
+        type: int64
+        nullable: false
+      - name: month
+        type: int64
+        nullable: false
+      - name: month_name
+        type: string
+        nullable: false
+
+  - name: dim_provider
+    maps_to: Dim Provider
+    layer: gold
+    grain: Provider Facility
+    feeds_from: [koala, care-solutions]
+    rls_column: provider_sk
+    columns:
+      - name: provider_sk
+        type: int64
+        nullable: false
+        is_key: surrogate
+      - name: provider_bk
+        type: string
+        nullable: false
+        is_key: business
+      - name: provider_name
+        type: string
+        nullable: false
+      - name: region
+        type: string
+        nullable: false
+
+  - name: dim_program
+    maps_to: Dim Program
+    layer: gold
+    grain: Program Area
+    feeds_from: [salesforce]
+    rls_column: program_sk
+    columns:
+      - name: program_sk
+        type: int64
+        nullable: false
+        is_key: surrogate
+      - name: program_bk
+        type: string
+        nullable: false
+        is_key: business
+      - name: program_area
+        type: string
+        nullable: false
+      - name: domain
+        type: string
+        nullable: false

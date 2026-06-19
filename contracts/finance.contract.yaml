@@ -1,0 +1,75 @@
+model: finance
+description: "Finance exemplar star schema for CAPS payments and budget variance."
+owner: "Aegis IT Advisors"
+last_reviewed: "2024-10-01"
+refresh: directlake
+performance_target: "median visual load < 5s"
+tables:
+  - name: fact_caps_payments
+    maps_to: Fact CAPS Payments
+    layer: gold
+    grain: Single CAPS Payment
+    feeds_from: [maximus, care-solutions]
+    rls_column: payment_sk
+    columns:
+      - name: payment_sk
+        type: int64
+        nullable: false
+        is_key: surrogate
+      - name: provider_bk
+        type: string
+        nullable: false
+        is_key: business
+      - name: program_bk
+        type: string
+        nullable: false
+        is_key: business
+      - name: period_bk
+        type: int64
+        nullable: false
+        is_key: business
+      - name: amount
+        type: decimal(18,2)
+        nullable: true
+      - name: budget_amount
+        type: decimal(18,2)
+        nullable: true
+      - name: payment_status
+        type: string
+        nullable: true
+      - name: payment_date
+        type: date
+        nullable: true
+      - name: ssn
+        type: string
+        nullable: true
+        classification: Restricted-PII
+        masked_by: ssn_masked
+        masking:
+          commissioner: hidden
+          program_directors: full
+          financial_analysts: last_four
+          regional_field_staff: hidden
+          external_auditors: full
+      - name: ssn_masked
+        type: string
+        nullable: true
+      - name: case_bk
+        type: string
+        nullable: false
+        classification: Restricted-PII
+        masking:
+          commissioner: hidden
+          program_directors: full
+          financial_analysts: full
+          regional_field_staff: hidden
+          external_auditors: full
+      - name: source_system
+        type: string
+        nullable: false
+      - name: ingested_at
+        type: dateTime
+        nullable: false
+      - name: record_hash
+        type: string
+        nullable: false

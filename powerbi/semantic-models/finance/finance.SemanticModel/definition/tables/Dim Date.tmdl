@@ -1,0 +1,15 @@
+table 'Dim Date'
+	column date_sk
+		dataType: int64
+	column date
+		dataType: date
+	column year
+		dataType: int64
+	column month
+		dataType: int64
+	column month_name
+		dataType: string
+
+	partition 'Dim Date' = entity
+		mode: directLake
+		entityName: dim_date

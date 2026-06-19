@@ -1,0 +1,45 @@
+/// =====================================================================
+/// DECAL — Canonical RLS + OLS role definitions for ALL semantic models
+/// SOW-DATA-2026-001 · SOURCE OF TRUTH — do not hand-edit per-model copies.
+/// =====================================================================
+
+role Commissioner
+	modelPermission: read
+
+	tablePermission 'Fact Enrollment' = FALSE()
+		columnPermission child_bk = none
+
+role 'Program Directors'
+	modelPermission: read
+
+	tablePermission 'Dim Program' =
+			'Dim Program'[Program Area] IN
+				SELECTCOLUMNS(
+					FILTER('User Program Access',
+						'User Program Access'[UserPrincipalName] = USERPRINCIPALNAME()),
+					"pa", 'User Program Access'[Program Area]
+				)
+
+role 'Financial Analysts'
+	modelPermission: read
+
+	tablePermission 'Dim Program' =
+			'Dim Program'[Domain] = "Finance"
+	tablePermission 'Fact Enrollment' = TRUE()
+		columnPermission child_bk = none
+
+role 'Regional Field Staff'
+	modelPermission: read
+
+	tablePermission 'Dim Provider' =
+			'Dim Provider'[Region] IN
+				SELECTCOLUMNS(
+					FILTER('User Region Access',
+						'User Region Access'[UserPrincipalName] = USERPRINCIPALNAME()),
+					"rg", 'User Region Access'[Region]
+				)
+	tablePermission 'Fact Enrollment' = TRUE()
+		columnPermission child_bk = none
+
+role 'External Auditors'
+	modelPermission: read

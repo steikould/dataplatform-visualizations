@@ -1,0 +1,13 @@
+table 'Dim Program'
+	column program_sk
+		dataType: int64
+	column program_bk
+		dataType: string
+	column program_area
+		dataType: string
+	column domain
+		dataType: string
+
+	partition 'Dim Program' = entity
+		mode: directLake
+		entityName: dim_program

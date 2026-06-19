@@ -1,0 +1,19 @@
+model: finance
+description: "Negative fixture for missing column."
+owner: "Aegis"
+last_reviewed: "2024-10-01"
+refresh: directlake
+tables:
+  - name: fact_caps_payments
+    maps_to: Fact CAPS Payments
+    layer: gold
+    grain: Single CAPS Payment
+    feeds_from: [maximus]
+    rls_column: payment_sk
+    columns:
+      - name: payment_sk
+        type: int64
+        nullable: false
+      - name: not_in_tmdl_column
+        type: string
+        nullable: true

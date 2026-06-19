@@ -1,0 +1,8 @@
+table 'User Program Access'
+	column UserPrincipalName
+		dataType: string
+	column 'Program Area'
+		dataType: string
+	partition 'User Program Access' = entity
+		mode: directLake
+		entityName: user_program_access

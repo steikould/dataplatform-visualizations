@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://decal-data-platform-viz/contracts/contract.schema.json",
+  "title": "DECAL BI Data Schema Contract",
+  "description": "Producer-consumer contract between the Gold layer and a Power BI semantic model. SOW-DATA-2026-001.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["model", "description", "owner", "last_reviewed", "refresh", "tables"],
+  "properties": {
+    "model": { "type": "string", "enum": ["operational", "finance", "provider"] },
+    "description": { "type": "string" },
+    "owner": { "type": "string" },
+    "last_reviewed": { "type": "string", "format": "date" },
+    "refresh": { "type": "string", "enum": ["directlake", "import", "directquery"] },
+    "performance_target": { "type": "string" },
+    "tables": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/table" } }
+  },
+  "$defs": {
+    "table": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "maps_to", "layer", "grain", "feeds_from", "columns", "rls_column"],
+      "properties": {
+        "name": { "type": "string" },
+        "maps_to": { "type": "string" },
+        "layer": { "type": "string", "enum": ["silver", "gold"] },
+        "grain": { "type": "string" },
+        "feeds_from": {
+          "type": "array", "minItems": 1,
+          "items": { "type": "string", "enum": ["salesforce","koala","maximus","care-solutions","peoplesoft","external-api"] }
+        },
+        "scd": { "type": "string", "enum": ["none","scd_type_2"], "default": "none" },
+        "rls_column": { "type": "string" },
+        "columns": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/column" } }
+      }
+    },
+    "column": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "type", "nullable"],
+      "properties": {
+        "name": { "type": "string" },
+        "type": { "type": "string", "enum": ["string","int64","double","decimal(18,2)","boolean","date","dateTime"] },
+        "nullable": { "type": "boolean" },
+        "is_key": { "type": "string", "enum": ["surrogate","business","none"], "default": "none" },
+        "conformed_dimension": { "type": "string", "pattern": "^dim_[a-z_]+$" },
+        "classification": { "type": "string", "enum": ["Public","Internal","Confidential","Restricted-PII"] },
+        "masking": { "$ref": "#/$defs/masking" },
+        "masked_by": { "type": "string" }
+      }
+    },
+    "masking": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["commissioner","program_directors","financial_analysts","regional_field_staff","external_auditors"],
+      "properties": {
+        "commissioner": { "$ref": "#/$defs/maskValue" },
+        "program_directors": { "$ref": "#/$defs/maskValue" },
+        "financial_analysts": { "$ref": "#/$defs/maskValue" },
+        "regional_field_staff": { "$ref": "#/$defs/maskValue" },
+        "external_auditors": { "$ref": "#/$defs/maskValue" }
+      }
+    },
+    "maskValue": { "type": "string", "enum": ["full","last_four","year_only","hidden"] }
+  }
+}

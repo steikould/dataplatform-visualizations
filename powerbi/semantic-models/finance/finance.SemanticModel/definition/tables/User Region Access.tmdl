@@ -1,0 +1,8 @@
+table 'User Region Access'
+	column UserPrincipalName
+		dataType: string
+	column Region
+		dataType: string
+	partition 'User Region Access' = entity
+		mode: directLake
+		entityName: user_region_access

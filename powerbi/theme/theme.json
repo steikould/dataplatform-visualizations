@@ -1,0 +1,20 @@
+{
+  "name": "DECAL WCAG AA Theme",
+  "dataColors": ["#005A9C", "#E31837", "#008542", "#F2A900", "#7B3F00", "#00A9E0", "#4A4A4A"],
+  "background": "#FFFFFF",
+  "foreground": "#000000",
+  "tableAccent": "#005A9C",
+  "visualStyles": {
+    "*": {
+      "*": {
+        "*": [
+          {
+            "color": {"solid": {"color": "#000000"}},
+            "fontSize": 11,
+            "fontFamily": "Segoe UI, sans-serif"
+          }
+        ]
+      }
+    }
+  }
+}

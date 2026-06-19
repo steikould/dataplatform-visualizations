@@ -1,0 +1,5 @@
+{
+  "WORKSPACE_NAME": "decal-data-platform-dev",
+  "LAKEHOUSE_NAME": "gold_layer",
+  "SQL_ENDPOINT": "xyz-sql.datawarehouse.fabric.microsoft.com"
+}

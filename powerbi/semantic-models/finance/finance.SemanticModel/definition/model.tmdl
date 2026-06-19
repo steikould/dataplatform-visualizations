@@ -1,0 +1,18 @@
+model Model
+	compatibilityLevel: 1604
+	defaultPowerBIDataSourceVersion: powerBI_V3
+
+	annotation PBI_QueryOrder = []
+
+ref table 'Fact CAPS Payments'
+ref table 'Dim Date'
+ref table 'Dim Provider'
+ref table 'Dim Program'
+ref table 'User Program Access'
+ref table 'User Region Access'
+
+ref role Commissioner
+ref role 'Program Directors'
+ref role 'Financial Analysts'
+ref role 'Regional Field Staff'
+ref role 'External Auditors'

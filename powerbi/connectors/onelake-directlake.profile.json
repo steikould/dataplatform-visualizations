@@ -1,0 +1,12 @@
+{
+  "profile": "onelake-directlake",
+  "connection": {
+    "type": "DirectLake",
+    "workspace": "{{WORKSPACE_NAME}}",
+    "lakehouse": "{{LAKEHOUSE_NAME}}",
+    "sqlEndpoint": "{{SQL_ENDPOINT}}"
+  },
+  "authentication": {
+    "type": "WorkspaceIdentity"
+  }
+}

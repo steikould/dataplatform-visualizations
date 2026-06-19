@@ -1,0 +1,16 @@
+table 'Fact Enrollment'
+	column enrollment_sk
+		dataType: int64
+	column provider_bk
+		dataType: string
+	column program_bk
+		dataType: string
+	column child_bk
+		dataType: string
+
+	/* TODO: confirm measures */
+	measure 'Total Enrollment' = /* TODO: confirm */ 1
+
+	partition 'Fact Enrollment' = entity
+		mode: directLake
+		entityName: fact_enrollment

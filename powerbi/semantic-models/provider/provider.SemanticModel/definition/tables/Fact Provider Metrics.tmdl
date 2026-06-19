@@ -1,0 +1,18 @@
+table 'Fact Provider Metrics'
+	column metric_sk
+		dataType: int64
+	column provider_bk
+		dataType: string
+	column period_bk
+		dataType: int64
+	column capacity
+		dataType: int64
+	column enrolled
+		dataType: int64
+
+	/* TODO: confirm measures */
+	measure 'Utilization Rate' = /* TODO: confirm */ 1
+
+	partition 'Fact Provider Metrics' = entity
+		mode: directLake
+		entityName: fact_provider_metrics

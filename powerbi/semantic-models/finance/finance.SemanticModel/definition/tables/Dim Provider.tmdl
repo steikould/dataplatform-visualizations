@@ -1,0 +1,13 @@
+table 'Dim Provider'
+	column provider_sk
+		dataType: int64
+	column provider_bk
+		dataType: string
+	column provider_name
+		dataType: string
+	column region
+		dataType: string
+
+	partition 'Dim Provider' = entity
+		mode: directLake
+		entityName: dim_provider
